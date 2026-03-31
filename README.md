@@ -38,7 +38,7 @@ Editable install registers console commands `seekdb-semantic` and `seekdb-semant
 ### 2. Provision SeekDB D0
 
 ```bash
-eval "$(curl -s -X POST https://d0.seekdb.ai/api/v1/instances?format=shell)"
+curl -X POST https://d0.seekdb.ai/api/v1/instances
 ```
 
 Or `POST https://d0.seekdb.ai/api/v1/instances` (JSON) and map `host`, `port`, `username`, `password`, `database`. Credentials are **one-time**; instances **expire** (often ~7 days). Details: [SeekDB D0 SKILL](https://d0.seekdb.ai/SKILL.md).
