@@ -1,0 +1,6 @@
+.env.seekdb
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
