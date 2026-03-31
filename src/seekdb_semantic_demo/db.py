@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
 
 import pymysql
-from dotenv import load_dotenv
 
-# Repository root = this directory (clone root contains demo.py, db.py, …).
-_ROOT = Path(__file__).resolve().parent
-load_dotenv(_ROOT / ".env.seekdb")
+from .paths import load_dotenv_files
+
+load_dotenv_files()
 
 
 def _print_failed_sql(cur: pymysql.cursors.Cursor, sql: str, args: tuple) -> None:
@@ -20,7 +18,6 @@ def _print_failed_sql(cur: pymysql.cursors.Cursor, sql: str, args: tuple) -> Non
         merged = cur.mogrify(sql, args)
         if isinstance(merged, bytes):
             merged = merged.decode("utf-8", errors="replace")
-        # Avoid dumping megabytes if content/embedding is huge
         max_len = int(os.getenv("SEEKDB_SQL_DEBUG_MAX_LEN", "8000"))
         if len(merged) > max_len:
             print(merged[:max_len], file=sys.stderr)
@@ -35,9 +32,7 @@ def _print_failed_sql(cur: pymysql.cursors.Cursor, sql: str, args: tuple) -> Non
 
 
 def execute_sql(cur: pymysql.cursors.Cursor, sql: str, args: tuple | None = None):
-    """
-    Run cursor.execute; on failure print the statement (interpolated via mogrify) to stderr, then re-raise.
-    """
+    """Run cursor.execute; on failure print mogrified SQL to stderr, then re-raise."""
     a = args if args is not None else ()
     try:
         return cur.execute(sql, a)
@@ -54,7 +49,7 @@ def get_connection():
     port = int(os.environ.get("D0_PORT", "2881"))
     if not all([host, user, password, database]):
         raise RuntimeError(
-            "Missing D0_* variables. Copy .env.seekdb from project root or run: "
+            "Missing D0_* variables. Add .env.seekdb at the repository root or run: "
             'eval "$(curl -s -X POST https://d0.seekdb.ai/api/v1/instances?format=shell)"'
         )
     return pymysql.connect(

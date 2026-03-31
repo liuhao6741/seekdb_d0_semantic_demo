@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from db import execute_sql, get_connection
-from embeddings import embed_query, vector_to_sql_literal
-
-from constants import SEARCH_DEDUP_MULTIPLIER, SEARCH_MAX_FETCH, TABLE
+from .config import SEARCH_DEDUP_MULTIPLIER, SEARCH_MAX_FETCH, TABLE
+from .db import execute_sql, get_connection
+from .embeddings import embed_query, vector_to_sql_literal
 
 
 def _dedupe_by_chunk(rows: list[dict], top_k: int) -> list[dict]:
-    """Keep first occurrence per (source, chunk_index) — rows must be ordered by ascending dist."""
+    """Keep first occurrence per (source, chunk_index) — rows ordered by ascending dist."""
     seen: set[tuple[str, int]] = set()
     out: list[dict] = []
     for r in rows:
@@ -25,9 +24,8 @@ def _dedupe_by_chunk(rows: list[dict], top_k: int) -> list[dict]:
 
 def search_documents(query: str, top_k: int = 5) -> list[dict]:
     """
-    Return up to top_k rows: id, source, chunk_index, content, dist (L2 distance).
-    Deduplicates by (source, chunk_index) so repeated ingests of the same file do not
-    fill the result list with identical chunks (fetches more rows internally when needed).
+    Return up to top_k rows: id, source, chunk_index, content, dist (L2).
+    Dedupes by (source, chunk_index) after over-fetching from SQL.
     """
     q = query.strip()
     if not q:

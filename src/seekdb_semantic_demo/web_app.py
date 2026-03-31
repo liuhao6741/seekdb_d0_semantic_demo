@@ -1,7 +1,7 @@
 """
-Web UI: upload PDF/Markdown (chunk + embed + insert) and semantic search.
+Flask UI: upload PDF/Markdown and semantic search.
 
-Run from repository root: python web_app.py
+Run: ``seekdb-semantic-web`` or ``python -m seekdb_semantic_demo.web_app`` (after editable install).
 """
 
 from __future__ import annotations
@@ -18,12 +18,12 @@ from flask import (
 )
 from werkzeug.utils import secure_filename
 
-from ingest_pipeline import ingest_bytes
-from search_service import search_documents
+from .ingest_pipeline import ingest_bytes
+from .search_service import search_documents
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "seekdb-demo-dev-key")
-app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024  # 32 MiB total request
+app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024
 
 ALLOWED_SUFFIX = {".pdf", ".md", ".markdown"}
 
@@ -85,7 +85,8 @@ PAGE = """
         <input type="file" name="files" accept=".pdf,.md,.markdown,application/pdf,text/markdown" multiple required>
         <button type="submit" class="secondary">Ingest</button>
       </form>
-      <p class="sub" style="margin-bottom:0">Or CLI: <code>python demo.py ingest path/to/doc.pdf</code></p>
+      <p class="sub" style="margin-bottom:0">Or CLI:
+        <code>python -m seekdb_semantic_demo ingest path/to/doc.pdf</code></p>
     </section>
 
     <section>
@@ -100,7 +101,8 @@ PAGE = """
     </section>
 
     {% if searched and not results and not error %}
-      <p class="empty">No matching chunks. Upload documents above or run <code>python demo.py init</code> first.</p>
+      <p class="empty">No matching chunks. Upload documents above or run
+        <code>python -m seekdb_semantic_demo init</code> first.</p>
     {% elif results %}
       {% for r in results %}
       <article>

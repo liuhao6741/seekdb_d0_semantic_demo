@@ -3,23 +3,17 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
+import warnings
 
-# Hugging Face Hub: default to China mirror before any hf_hub / fastembed import.
-# Override: SEEKDB_HF_ENDPOINT, or SEEKDB_NO_HF_MIRROR=1 to use official hub.
-from dotenv import load_dotenv
+import numpy as np
 
-_root = Path(__file__).resolve().parent
-load_dotenv(_root / ".env.seekdb")
-load_dotenv(_root / ".env")
+from .paths import load_dotenv_files
+
+load_dotenv_files()
 
 if os.getenv("SEEKDB_NO_HF_MIRROR", "").lower() not in ("1", "true", "yes"):
     _hf_endpoint = os.getenv("SEEKDB_HF_ENDPOINT", "https://hf-mirror.com")
     os.environ.setdefault("HF_ENDPOINT", _hf_endpoint)
-
-import warnings
-
-import numpy as np
 
 _DIM = 384
 

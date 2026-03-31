@@ -1,18 +1,4 @@
-#!/usr/bin/env python3
-"""
-Semantic search demo on SeekDB D0 (vector + L2 distance).
-
-Commands:
-  python demo.py init — create table + IVF vector index (drops existing table)
-  python demo.py ingest FILE [FILE ...] — PDF/Markdown → chunk → embed → insert
-  python demo.py search "your question"
-
-Chunking defaults: SEEKDB_CHUNK_SIZE (default 900), SEEKDB_CHUNK_OVERLAP (default 150).
-
-Model download: HF_ENDPOINT defaults to https://hf-mirror.com unless SEEKDB_NO_HF_MIRROR=1.
-
-Web UI (upload + search): python web_app.py (from repository root)
-"""
+"""Command-line interface for SeekDB D0 semantic search."""
 
 from __future__ import annotations
 
@@ -20,11 +6,11 @@ import argparse
 import sys
 from pathlib import Path
 
-from constants import TABLE
-from db import execute_sql, get_connection
-from embeddings import embedding_dimension
-from ingest_pipeline import ingest_path
-from search_service import search_documents
+from .config import TABLE
+from .db import execute_sql, get_connection
+from .embeddings import embedding_dimension
+from .ingest_pipeline import ingest_path
+from .search_service import search_documents
 
 
 def cmd_init(_: argparse.Namespace) -> None:
@@ -80,7 +66,10 @@ def cmd_search(args: argparse.Namespace) -> None:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
     if not rows:
-        print("No rows — run `python demo.py init` then ingest PDF/Markdown (or use the web upload).")
+        print(
+            "No rows — run `python -m seekdb_semantic_demo init` then ingest, "
+            "or use the web UI.",
+        )
         sys.exit(1)
     print(f"Query: {q!r}\n")
     for r in rows:
@@ -93,27 +82,29 @@ def cmd_search(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="SeekDB semantic search demo")
+    p = argparse.ArgumentParser(
+        description="SeekDB D0 semantic search — init, ingest PDF/Markdown, search",
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("init", help="Create vector table and index (drops existing table)")
 
-    ip = sub.add_parser("ingest", help="Ingest PDF or Markdown files (chunk + embed + insert)")
+    ip = sub.add_parser("ingest", help="Ingest PDF or Markdown (chunk + embed + insert)")
     ip.add_argument("paths", nargs="+", help="Paths to .pdf, .md, or .markdown files")
     ip.add_argument(
         "--chunk-size",
         type=int,
         default=None,
-        help="Max characters per chunk (default from SEEKDB_CHUNK_SIZE or 900)",
+        help="Max characters per chunk (default SEEKDB_CHUNK_SIZE or 900)",
     )
     ip.add_argument(
         "--chunk-overlap",
         type=int,
         default=None,
-        help="Overlap when hard-splitting (default from SEEKDB_CHUNK_OVERLAP or 150)",
+        help="Overlap when hard-splitting (default SEEKDB_CHUNK_OVERLAP or 150)",
     )
 
-    sp = sub.add_parser("search", help="Run semantic search")
+    sp = sub.add_parser("search", help="Semantic search over ingested chunks")
     sp.add_argument("query", help="Natural language query")
     sp.add_argument("-k", "--top-k", type=int, default=5, help="Number of results")
 

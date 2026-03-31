@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from chunking import chunk_text
-from constants import (
+from .chunking import chunk_text
+from .config import (
     DEFAULT_CHUNK_OVERLAP,
     DEFAULT_CHUNK_SIZE,
     INGEST_COMMIT_EVERY,
     TABLE,
 )
-from db import execute_sql, get_connection
-from embeddings import embed_texts, vector_to_sql_literal
-from extractors import extract_text, supported_suffix
+from .db import execute_sql, get_connection
+from .embeddings import embed_texts, vector_to_sql_literal
+from .extractors import extract_text, supported_suffix
 
 
 def ingest_bytes(
@@ -23,9 +23,7 @@ def ingest_bytes(
     chunk_size: int | None = None,
     chunk_overlap: int | None = None,
 ) -> int:
-    """
-    Extract text, chunk, embed, insert. Returns number of rows inserted.
-    """
+    """Extract text, chunk, embed, insert. Returns number of rows inserted."""
     size = chunk_size if chunk_size is not None else DEFAULT_CHUNK_SIZE
     overlap = chunk_overlap if chunk_overlap is not None else DEFAULT_CHUNK_OVERLAP
     if size < 100:
